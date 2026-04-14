@@ -573,13 +573,15 @@ export function createCosMcpServer(config: ServerConfig) {
   return server;
 }
 
-export function startWithSSE(server: McpServer, port: number = 3001) {
+export function startWithSSE(config: ServerConfig, port: number = 3001) {
   const app = express();
   // to support multiple simultaneous connections we have a lookup object from
   // sessionId to transport
   const transports: { [sessionId: string]: SSEServerTransport } = {};
 
   app.get('/sse', async (_: Request, res: Response) => {
+    // 每个 SSE 连接创建独立的 McpServer 实例，避免 "Already connected to a transport" 错误
+    const server = createCosMcpServer(config);
     const transport = new SSEServerTransport('/messages', res);
     transports[transport.sessionId] = transport;
     res.on('close', () => {
