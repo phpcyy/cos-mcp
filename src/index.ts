@@ -120,17 +120,17 @@ function getConfig() {
 
 async function startCOServer() {
   const config = getConfig();
-  // 创建COS MCP
-  const server = createCosMcpServer(config);
+
   if (config.connectType === 'stdio') {
-    // 使用stdio:标准输入输出进行通信
+    // stdio 模式：单连接，创建一个 McpServer 实例即可
+    const server = createCosMcpServer(config);
     const transport = new StdioServerTransport();
     await server.connect(transport);
     return;
   }
 
-  // 使用SSE:Server-Sent Events进行通信
-  startWithSSE(server, config.port || 3001);
+  // SSE 模式：每个连接会创建独立的 McpServer 实例（在 startWithSSE 内部处理）
+  startWithSSE(config, config.port || 3001);
 }
 
 startCOServer().catch((error) => {
